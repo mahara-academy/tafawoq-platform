@@ -1,6 +1,13 @@
 <%- include('partials/head') %>
 <div class="container">
   <div class="page-head"><h1>الطلاب</h1></div>
+  <% if (resetInfo) { %>
+  <div class="alert alert-ok" style="line-height:2">
+    تم إنشاء كلمة مرور مؤقتة للطالب <b><%= resetInfo.name %></b> (<%= resetInfo.email %>):<br>
+    <b dir="ltr" style="font-size:18px; letter-spacing:1px"><%= resetInfo.temp %></b><br>
+    انسخها وابعتها للطالب. لن تظهر مرة أخرى.
+  </div>
+  <% } %>
   <div class="panel">
     <% if (students.length) { %>
     <table>
@@ -14,8 +21,11 @@
         <td><%= s.points %></td>
         <td><%= s.courses_count %></td>
         <td><%= s.attempts_count %></td>
-        <td>
-          <form method="post" action="/admin/students/<%= s.id %>/delete" onsubmit="return confirm('حذف هذا الطالب نهائياً؟')">
+        <td style="white-space:nowrap">
+          <form method="post" action="/admin/students/<%= s.id %>/reset" style="display:inline" onsubmit="return confirm('إنشاء كلمة مرور مؤقتة جديدة لهذا الطالب؟')">
+            <button class="btn btn-sm" type="submit">كلمة مرور جديدة</button>
+          </form>
+          <form method="post" action="/admin/students/<%= s.id %>/delete" style="display:inline" onsubmit="return confirm('حذف هذا الطالب نهائياً؟')">
             <button class="btn btn-danger btn-sm" type="submit">حذف</button>
           </form>
         </td>

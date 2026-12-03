@@ -5,7 +5,6 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const { db, initDb, getSetting, setSetting } = require('./db');
-const { sendMail, codeEmail } = require('./mailer');
 const { seedIfEmpty } = require('./seed');
 
 const app = express();
@@ -81,18 +80,6 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-async function makeCode(email, purpose) {
-  const code = String(crypto.randomInt(100000, 999999));
-  await db.prepare('UPDATE codes SET used = 1 WHERE email = ? AND purpose = ?').run(email, purpose);
-  await db.prepare('INSERT INTO codes (email, code, purpose, expires_at) VALUES (?, ?, ?, datetime(\'now\', \'+15 minutes\'))').run(email, code, purpose);
-  return code;
-}
-async function checkCode(email, purpose, code) {
-  const row = await db.prepare('SELECT id FROM codes WHERE email = ? AND purpose = ? AND code = ? AND used = 0 AND expires_at > datetime(\'now\') ORDER BY id DESC LIMIT 1').get(email, purpose, code);
-  if (!row) return false;
-  await db.prepare('UPDATE codes SET used = 1 WHERE id = ?').run(row.id);
-  return true;
-}
 
 function youtubeEmbed(url) {
   if (!url) return null;
@@ -125,35 +112,13 @@ app.post('/signup', h(async (req, res) => {
   if (password.length < 6) return fail('كلمة المرور لازم تكون 6 أحرف على الأقل');
   if (password !== password2) return fail('كلمتا المرور غير متطابقتين');
   const em = email.trim().toLowerCase();
-  const existing = await db.prepare('SELECT id, verified FROM users WHERE email = ?').get(em);
-  if (existing && existing.verified) return fail('هذا البريد مسجل بالفعل، جرّب تسجيل الدخول');
-  if (existing) await db.prepare('DELETE FROM users WHERE id = ?').run(existing.id);
+  const existing = await db.prepare('SELECT id FROM users WHERE email = ?').get(em);
+  if (existing) return fail('هذا البريد مسجل بالفعل، جرّب تسجيل الدخول');
   const hash = bcrypt.hashSync(password, 10);
-  await db.prepare('INSERT INTO users (name, email, phone, grade_id, password_hash) VALUES (?, ?, ?, ?, ?)').run(name.trim(), em, phone || '', grade_id || null, hash);
-  const code = await makeCode(em, 'verify');
-  await sendMail(em, 'كود التحقق - ' + res.locals.site.name, codeEmail(res.locals.site.name, code, 'verify'));
-  res.redirect('/verify?email=' + encodeURIComponent(em));
-}));
-
-app.get('/verify', (req, res) => res.render('verify', { email: req.query.email || '', error: null }));
-app.post('/verify', h(async (req, res) => {
-  const { email, code } = req.body;
-  if (!(await checkCode(email, 'verify', (code || '').trim()))) {
-    return res.render('verify', { email, error: 'الكود غير صحيح أو منتهي الصلاحية' });
-  }
-  await db.prepare('UPDATE users SET verified = 1 WHERE email = ?').run(email);
-  const user = await db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+  await db.prepare('INSERT INTO users (name, email, phone, grade_id, password_hash, verified) VALUES (?, ?, ?, ?, ?, 1)').run(name.trim(), em, phone || '', grade_id || null, hash);
+  const user = await db.prepare('SELECT * FROM users WHERE email = ?').get(em);
   await createSession(res, user.id);
   res.redirect('/dashboard');
-}));
-app.post('/resend', h(async (req, res) => {
-  const email = req.body.email;
-  const user = await db.prepare('SELECT id FROM users WHERE email = ? AND verified = 0').get(email || '');
-  if (user) {
-    const code = await makeCode(email, 'verify');
-    await sendMail(email, 'كود التحقق - ' + res.locals.site.name, codeEmail(res.locals.site.name, code, 'verify'));
-  }
-  res.render('verify', { email, error: 'إذا كان البريد مسجلاً فقد أرسلنا كوداً جديداً' });
 }));
 
 app.get('/login', (req, res) => res.render('login', { error: null, next: req.query.next || '' }));
@@ -162,11 +127,6 @@ app.post('/login', h(async (req, res) => {
   const user = await db.prepare('SELECT * FROM users WHERE email = ?').get((email || '').trim().toLowerCase());
   if (!user || !bcrypt.compareSync(password || '', user.password_hash)) {
     return res.render('login', { error: 'البريد الإلكتروني أو كلمة المرور غير صحيحة', next: req.body.next || '' });
-  }
-  if (!user.verified) {
-    const code = await makeCode(user.email, 'verify');
-    await sendMail(user.email, 'كود التحقق - ' + res.locals.site.name, codeEmail(res.locals.site.name, code, 'verify'));
-    return res.redirect('/verify?email=' + encodeURIComponent(user.email));
   }
   await createSession(res, user.id);
   res.redirect(req.body.next && req.body.next.startsWith('/') ? req.body.next : '/dashboard');
@@ -178,27 +138,7 @@ app.get('/logout', h(async (req, res) => {
   res.redirect('/');
 }));
 
-app.get('/forgot', (req, res) => res.render('forgot', { error: null, sent: false }));
-app.post('/forgot', h(async (req, res) => {
-  const email = (req.body.email || '').trim().toLowerCase();
-  const user = await db.prepare('SELECT id FROM users WHERE email = ?').get(email);
-  if (user) {
-    const code = await makeCode(email, 'reset');
-    await sendMail(email, 'استعادة كلمة المرور - ' + res.locals.site.name, codeEmail(res.locals.site.name, code, 'reset'));
-  }
-  res.render('forgot', { error: null, sent: true, email });
-}));
-app.post('/reset', h(async (req, res) => {
-  const { email, code, password, password2 } = req.body;
-  if (!password || password.length < 6 || password !== password2) {
-    return res.render('forgot', { error: 'كلمة المرور غير صالحة أو غير متطابقة', sent: true, email });
-  }
-  if (!(await checkCode(email, 'reset', (code || '').trim()))) {
-    return res.render('forgot', { error: 'الكود غير صحيح أو منتهي الصلاحية', sent: true, email });
-  }
-  await db.prepare('UPDATE users SET password_hash = ? WHERE email = ?').run(bcrypt.hashSync(password, 10), email);
-  res.render('login', { error: 'تم تغيير كلمة المرور، سجّل الدخول الآن', next: '' });
-}));
+app.get('/forgot', (req, res) => res.render('forgot'));
 
 // ---------- student ----------
 app.get('/dashboard', requireAuth, h(async (req, res) => {
@@ -467,7 +407,19 @@ app.get('/admin/students', requireAdmin, h(async (req, res) => {
     (SELECT COUNT(*) FROM enrollments e WHERE e.user_id=u.id) courses_count,
     (SELECT COUNT(*) FROM exam_attempts a WHERE a.user_id=u.id) attempts_count
     FROM users u LEFT JOIN grades g ON g.id=u.grade_id WHERE u.is_admin=0 ORDER BY u.created_at DESC`).all();
-  res.render('admin/students', { students });
+  res.render('admin/students', { students, resetInfo: null });
+}));
+app.post('/admin/students/:id/reset', requireAdmin, h(async (req, res) => {
+  const u = await db.prepare('SELECT * FROM users WHERE id = ? AND is_admin = 0').get(req.params.id);
+  if (!u) return res.redirect('/admin/students');
+  const temp = crypto.randomBytes(4).toString('hex');
+  await db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(bcrypt.hashSync(temp, 10), u.id);
+  await db.prepare('DELETE FROM sessions WHERE user_id = ?').run(u.id);
+  const students = await db.prepare(`SELECT u.*, g.name grade_name,
+    (SELECT COUNT(*) FROM enrollments e WHERE e.user_id=u.id) courses_count,
+    (SELECT COUNT(*) FROM exam_attempts a WHERE a.user_id=u.id) attempts_count
+    FROM users u LEFT JOIN grades g ON g.id=u.grade_id WHERE u.is_admin=0 ORDER BY u.created_at DESC`).all();
+  res.render('admin/students', { students, resetInfo: { name: u.name, email: u.email, temp } });
 }));
 app.post('/admin/students/:id/delete', requireAdmin, h(async (req, res) => {
   const id = req.params.id;
