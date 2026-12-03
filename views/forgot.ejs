@@ -1,0 +1,37 @@
+<%- include('partials/head') %>
+<div class="container">
+  <div class="auth-wrap">
+    <h1>استعادة كلمة المرور</h1>
+    <% if (!sent) { %>
+      <div class="sub">اكتب بريدك الإلكتروني وهنبعتلك كود استعادة</div>
+      <form method="post" action="/forgot">
+        <div class="field">
+          <label>البريد الإلكتروني</label>
+          <input type="email" name="email" required dir="ltr" style="text-align:right">
+        </div>
+        <button class="btn btn-gold btn-block" type="submit">إرسال الكود</button>
+      </form>
+    <% } else { %>
+      <div class="sub">إذا كان البريد مسجلاً لدينا فقد أرسلنا إليه كوداً. اكتب الكود وكلمة المرور الجديدة.</div>
+      <% if (error) { %><div class="alert alert-err"><%= error %></div><% } %>
+      <form method="post" action="/reset">
+        <input type="hidden" name="email" value="<%= email %>">
+        <div class="field">
+          <label>كود الاستعادة</label>
+          <input type="text" name="code" class="code-input" maxlength="6" inputmode="numeric" required dir="ltr">
+        </div>
+        <div class="field">
+          <label>كلمة المرور الجديدة</label>
+          <input type="password" name="password" required minlength="6">
+        </div>
+        <div class="field">
+          <label>تأكيد كلمة المرور</label>
+          <input type="password" name="password2" required minlength="6">
+        </div>
+        <button class="btn btn-gold btn-block" type="submit">تغيير كلمة المرور</button>
+      </form>
+    <% } %>
+    <div class="auth-alt"><a href="/login">العودة لتسجيل الدخول</a></div>
+  </div>
+</div>
+<%- include('partials/foot') %>

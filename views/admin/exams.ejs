@@ -1,0 +1,48 @@
+<%- include('partials/head') %>
+<div class="container">
+  <div class="page-head"><h1>الامتحانات</h1></div>
+  <div class="admin-form">
+    <h3>إضافة امتحان</h3>
+    <form method="post" action="/admin/exams">
+      <div class="form-row">
+        <div class="field"><label>عنوان الامتحان</label><input name="title" required></div>
+        <div class="field"><label>الكورس</label>
+          <select name="course_id">
+            <option value="">بدون كورس</option>
+            <% courses.forEach(c => { %><option value="<%= c.id %>"><%= c.title %></option><% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="form-row-3">
+        <div class="field"><label>المدة (دقائق)</label><input name="duration_min" type="number" value="10"></div>
+        <div class="field"><label>درجة النجاح %</label><input name="pass_pct" type="number" value="50"></div>
+        <div class="field"><label>&nbsp;</label><label><input type="checkbox" name="published" checked style="width:auto"> منشور</label></div>
+      </div>
+      <button class="btn btn-gold btn-sm" type="submit">إضافة الامتحان</button>
+    </form>
+  </div>
+  <div class="panel">
+    <% if (exams.length) { %>
+    <table>
+      <tr><th>الامتحان</th><th>الكورس</th><th>الأسئلة</th><th>المحاولات</th><th>الحالة</th><th></th></tr>
+      <% exams.forEach(x => { %>
+      <tr>
+        <td><b><%= x.title %></b></td>
+        <td><%= x.course_title || '-' %></td>
+        <td><%= x.qcount %></td>
+        <td><%= x.attempts %></td>
+        <td><%= x.published ? 'منشور' : 'مخفي' %></td>
+        <td class="actions">
+          <a class="btn btn-sm" href="/admin/exams/<%= x.id %>">الأسئلة</a>
+          <a class="btn btn-outline btn-sm" href="/exams/<%= x.id %>" target="_blank">معاينة</a>
+          <form method="post" action="/admin/exams/<%= x.id %>/delete" onsubmit="return confirm('حذف الامتحان بكل أسئلته ونتائجه؟')">
+            <button class="btn btn-danger btn-sm" type="submit">حذف</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </table>
+    <% } else { %><div class="empty">لا توجد امتحانات بعد.</div><% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

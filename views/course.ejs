@@ -1,0 +1,56 @@
+<%- include('partials/head') %>
+<div class="course-hero">
+  <div class="container">
+    <h1><%= course.title %></h1>
+    <p><%= course.description %></p>
+    <div class="meta">
+      <% if (course.grade_name) { %><span><%= course.grade_name %></span><% } %>
+      <span><%= students %> طالب مشترك</span>
+      <span>مجاني بالكامل</span>
+    </div>
+    <% if (user && !enrolled) { %>
+    <form method="post" action="/courses/<%= course.id %>/enroll" style="margin-top:18px">
+      <button class="btn btn-gold" type="submit">اشترك في الكورس مجاناً</button>
+    </form>
+    <% } else if (!user) { %>
+    <div style="margin-top:18px"><a class="btn btn-gold" href="/signup">سجّل مجاناً للاشتراك</a></div>
+    <% } %>
+  </div>
+</div>
+<div class="container" style="margin:34px auto">
+  <% if (units.length) { %>
+    <% units.forEach((u, ui) => { %>
+    <div class="unit reveal in">
+      <div class="unit-head">
+        <span>الوحدة <%= ui + 1 %>: <%= u.title %></span>
+        <span style="color:var(--muted);font-size:13px"><%= lessonsByUnit[u.id].length %> درس</span>
+      </div>
+      <% lessonsByUnit[u.id].forEach((l, li) => { %>
+      <a class="lesson-row" href="/lessons/<%= l.id %>">
+        <span class="n"><%= li + 1 %></span>
+        <span class="t"><%= l.title %></span>
+        <% if (l.duration) { %><span class="dur"><%= l.duration %></span><% } %>
+        <% if (l.done) { %><span class="done-badge">مكتمل ✓</span><% } %>
+      </a>
+      <% }) %>
+    </div>
+    <% }) %>
+  <% } else { %>
+    <div class="empty">محتوى الكورس بينزل قريب.</div>
+  <% } %>
+
+  <% if (exams.length) { %>
+  <div class="panel" style="margin-top:26px">
+    <h2>امتحانات الكورس</h2>
+    <% exams.forEach(x => { %>
+    <div class="lesson-row">
+      <span class="n">؟</span>
+      <span class="t"><%= x.title %></span>
+      <span class="dur"><%= x.duration_min %> دقيقة</span>
+      <% if (user) { %><a class="btn btn-sm" href="/exams/<%= x.id %>">ابدأ الامتحان</a><% } else { %><a class="btn btn-sm" href="/login">سجّل للامتحان</a><% } %>
+    </div>
+    <% }) %>
+  </div>
+  <% } %>
+</div>
+<%- include('partials/foot') %>

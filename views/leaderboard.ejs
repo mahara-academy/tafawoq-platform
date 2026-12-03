@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+<div class="container" style="max-width:760px">
+  <div class="page-head" style="text-align:center">
+    <h1>ترتيب الطلاب</h1>
+    <p>النقاط بتتحسب من الدروس المكتملة ونتائج الامتحانات.</p>
+  </div>
+  <div class="grade-filter">
+    <a class="chip <%= !gradeId ? 'active' : '' %>" href="/leaderboard">الكل</a>
+    <% grades.forEach(g => { %>
+    <a class="chip <%= gradeId === g.id ? 'active' : '' %>" href="/leaderboard?grade=<%= g.id %>"><%= g.name %></a>
+    <% }) %>
+  </div>
+  <% if (rows.length) { %>
+    <% rows.forEach((r, i) => { %>
+    <div class="lb-row">
+      <span class="rank"><%= i + 1 %></span>
+      <span class="nm"><%= r.name %></span>
+      <span class="pts"><%= r.points %> نقطة</span>
+    </div>
+    <% }) %>
+  <% } else { %>
+    <div class="empty">لا يوجد طلاب هنا بعد.</div>
+  <% } %>
+</div>
+<%- include('partials/foot') %>

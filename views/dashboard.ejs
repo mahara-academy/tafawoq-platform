@@ -1,0 +1,87 @@
+<%- include('partials/head') %>
+<div class="container">
+  <div class="page-head">
+    <h1>أهلاً <%= user.name %></h1>
+    <p><%= grade ? grade.name : 'لم تحدد سنتك الدراسية' %> — تابع تقدمك وكمل من حيث توقفت.</p>
+  </div>
+
+  <div class="dash-stats">
+    <div class="dash-stat"><b><%= user.points %></b><span>نقاطي</span></div>
+    <div class="dash-stat"><b>#<%= rank %></b><span>ترتيبي العام</span></div>
+    <div class="dash-stat"><b><%= enrolled.length %></b><span>كورساتي</span></div>
+    <div class="dash-stat"><b><%= attempts.length %></b><span>امتحاناتي الأخيرة</span></div>
+  </div>
+
+  <% if (announcements.length) { %>
+  <div class="panel">
+    <h2>آخر الإعلانات</h2>
+    <div class="ann-list">
+      <% announcements.forEach(a => { %>
+      <div class="ann">
+        <time><%= a.created_at.slice(0, 10) %></time>
+        <h4><%= a.title %></h4>
+        <p><%= a.body %></p>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+  <% } %>
+
+  <div class="panel">
+    <h2>كورساتي</h2>
+    <% if (enrolled.length) { %>
+      <% enrolled.forEach(c => { const pct = c.lessons_count ? Math.round(c.done_count / c.lessons_count * 100) : 0; %>
+      <div class="enrolled-card" style="border-bottom:1px solid var(--line);padding:14px 0">
+        <div class="row">
+          <a href="/courses/<%= c.id %>" style="font-weight:800;color:var(--navy)"><%= c.title %></a>
+          <span style="color:var(--muted);font-size:13.5px"><%= c.done_count %> / <%= c.lessons_count %> درس</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:<%= pct %>%"></div></div>
+        <div class="row">
+          <span style="color:var(--gold-2);font-weight:800;font-size:13.5px"><%= pct %>% مكتمل</span>
+          <a href="/courses/<%= c.id %>" class="btn btn-sm">متابعة</a>
+        </div>
+      </div>
+      <% }) %>
+    <% } else { %>
+      <div class="empty">لم تشترك في أي كورس بعد، اختر كورسك من الأسفل وابدأ فوراً.</div>
+    <% } %>
+  </div>
+
+  <% if (available.length) { %>
+  <div class="panel">
+    <h2>كورسات متاحة لك</h2>
+    <div class="courses-grid" style="grid-template-columns:repeat(3,1fr)">
+      <% available.forEach(c => { %>
+      <a class="course-card" href="/courses/<%= c.id %>">
+        <div class="course-thumb">
+          <% if (c.image) { %><img src="<%= c.image %>" alt="<%= c.title %>"><% } else { %><span><%= c.title %></span><% } %>
+        </div>
+        <div class="course-body">
+          <% if (c.grade_name) { %><span class="course-badge"><%= c.grade_name %></span><% } %>
+          <h3><%= c.title %></h3>
+          <div class="course-meta"><span><%= c.lessons_count %> درس</span><span class="course-free">مجاني</span></div>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+  <% } %>
+
+  <% if (attempts.length) { %>
+  <div class="panel">
+    <h2>نتائج امتحاناتي</h2>
+    <table>
+      <tr><th>الامتحان</th><th>الدرجة</th><th>التاريخ</th></tr>
+      <% attempts.forEach(a => { %>
+      <tr>
+        <td><%= a.exam_title %></td>
+        <td><b><%= a.score %> / <%= a.total %></b></td>
+        <td><%= a.finished_at.slice(0, 10) %></td>
+      </tr>
+      <% }) %>
+    </table>
+  </div>
+  <% } %>
+</div>
+<%- include('partials/foot') %>

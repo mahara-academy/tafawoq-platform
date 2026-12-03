@@ -1,0 +1,48 @@
+<%- include('partials/head') %>
+<div class="container">
+  <div class="page-head"><h1>الكورسات</h1></div>
+  <div class="admin-form">
+    <h3>إضافة كورس جديد</h3>
+    <form method="post" action="/admin/courses" enctype="multipart/form-data">
+      <div class="form-row">
+        <div class="field"><label>عنوان الكورس</label><input name="title" required></div>
+        <div class="field"><label>السنة الدراسية</label>
+          <select name="grade_id"><option value="">عام</option>
+            <% grades.forEach(g => { %><option value="<%= g.id %>"><%= g.name %></option><% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>الوصف</label><textarea name="description"></textarea></div>
+      <div class="form-row">
+        <div class="field"><label>صورة الغلاف (رفع)</label><input type="file" name="image" accept="image/*"></div>
+        <div class="field"><label>أو رابط صورة</label><input name="image_url" dir="ltr" style="text-align:right" placeholder="https://..."></div>
+      </div>
+      <div class="field"><label><input type="checkbox" name="published" checked style="width:auto"> منشور (يظهر للطلاب)</label></div>
+      <button class="btn btn-gold btn-sm" type="submit">إضافة الكورس</button>
+    </form>
+  </div>
+  <div class="panel">
+    <% if (courses.length) { %>
+    <table>
+      <tr><th>الكورس</th><th>السنة</th><th>الوحدات</th><th>الطلاب</th><th>الحالة</th><th></th></tr>
+      <% courses.forEach(c => { %>
+      <tr>
+        <td><b><%= c.title %></b></td>
+        <td><%= c.grade_name || 'عام' %></td>
+        <td><%= c.units_count %></td>
+        <td><%= c.students_count %></td>
+        <td><%= c.published ? 'منشور' : 'مخفي' %></td>
+        <td class="actions">
+          <a class="btn btn-sm" href="/admin/courses/<%= c.id %>">إدارة</a>
+          <a class="btn btn-outline btn-sm" href="/courses/<%= c.id %>" target="_blank">عرض</a>
+          <form method="post" action="/admin/courses/<%= c.id %>/delete" onsubmit="return confirm('حذف الكورس بكل محتواه؟')">
+            <button class="btn btn-danger btn-sm" type="submit">حذف</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </table>
+    <% } else { %><div class="empty">لا توجد كورسات بعد.</div><% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

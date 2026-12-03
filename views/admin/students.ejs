@@ -1,0 +1,28 @@
+<%- include('partials/head') %>
+<div class="container">
+  <div class="page-head"><h1>الطلاب</h1></div>
+  <div class="panel">
+    <% if (students.length) { %>
+    <table>
+      <tr><th>الاسم</th><th>البريد</th><th>الموبايل</th><th>السنة</th><th>النقاط</th><th>الكورسات</th><th>الامتحانات</th><th></th></tr>
+      <% students.forEach(s => { %>
+      <tr>
+        <td><b><%= s.name %></b></td>
+        <td dir="ltr" style="font-size:13px"><%= s.email %></td>
+        <td dir="ltr"><%= s.phone || '-' %></td>
+        <td><%= s.grade_name || '-' %></td>
+        <td><%= s.points %></td>
+        <td><%= s.courses_count %></td>
+        <td><%= s.attempts_count %></td>
+        <td>
+          <form method="post" action="/admin/students/<%= s.id %>/delete" onsubmit="return confirm('حذف هذا الطالب نهائياً؟')">
+            <button class="btn btn-danger btn-sm" type="submit">حذف</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </table>
+    <% } else { %><div class="empty">لا يوجد طلاب مسجلون بعد.</div><% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

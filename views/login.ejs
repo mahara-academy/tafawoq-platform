@@ -1,0 +1,23 @@
+<%- include('partials/head') %>
+<div class="container">
+  <div class="auth-wrap">
+    <h1>تسجيل الدخول</h1>
+    <div class="sub">أهلاً بعودتك، سجّل دخولك للمتابعة</div>
+    <% if (error) { %><div class="alert alert-ok" style="background:#f0fdf4"><%= error %></div><% } %>
+    <form method="post" action="/login">
+      <input type="hidden" name="next" value="<%= next %>">
+      <div class="field">
+        <label>البريد الإلكتروني</label>
+        <input type="email" name="email" required dir="ltr" style="text-align:right">
+      </div>
+      <div class="field">
+        <label>كلمة المرور</label>
+        <input type="password" name="password" required>
+      </div>
+      <button class="btn btn-gold btn-block" type="submit">دخول</button>
+    </form>
+    <div class="auth-alt"><a href="/forgot">نسيت كلمة المرور؟</a></div>
+    <div class="auth-alt">ليس لديك حساب؟ <a href="/signup">إنشاء حساب جديد</a></div>
+  </div>
+</div>
+<%- include('partials/foot') %>

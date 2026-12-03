@@ -1,0 +1,99 @@
+<%- include('partials/head') %>
+<div class="container">
+  <div class="page-head"><h1>إدارة: <%= course.title %></h1></div>
+
+  <div class="admin-form">
+    <h3>تعديل بيانات الكورس</h3>
+    <form method="post" action="/admin/courses/<%= course.id %>" enctype="multipart/form-data">
+      <div class="form-row">
+        <div class="field"><label>العنوان</label><input name="title" value="<%= course.title %>" required></div>
+        <div class="field"><label>السنة الدراسية</label>
+          <select name="grade_id"><option value="">عام</option>
+            <% grades.forEach(g => { %><option value="<%= g.id %>" <%= course.grade_id === g.id ? 'selected' : '' %>><%= g.name %></option><% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>الوصف</label><textarea name="description"><%= course.description %></textarea></div>
+      <div class="form-row">
+        <div class="field"><label>صورة جديدة (رفع)</label><input type="file" name="image" accept="image/*"></div>
+        <div class="field"><label>أو رابط صورة</label><input name="image_url" dir="ltr" style="text-align:right" value="<%= course.image && course.image.startsWith('http') ? course.image : '' %>"></div>
+      </div>
+      <div class="field"><label><input type="checkbox" name="published" <%= course.published ? 'checked' : '' %> style="width:auto"> منشور</label></div>
+      <button class="btn btn-gold btn-sm" type="submit">حفظ التعديلات</button>
+    </form>
+  </div>
+
+  <div class="admin-form">
+    <h3>إضافة وحدة</h3>
+    <form method="post" action="/admin/units">
+      <input type="hidden" name="course_id" value="<%= course.id %>">
+      <div class="form-row">
+        <div class="field"><label>عنوان الوحدة</label><input name="title" required placeholder="مثال: الباب الأول"></div>
+        <div class="field"><label>الترتيب</label><input name="sort" type="number" value="0"></div>
+      </div>
+      <button class="btn btn-gold btn-sm" type="submit">إضافة الوحدة</button>
+    </form>
+  </div>
+
+  <% units.forEach((u, ui) => { %>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <h2 style="margin:0">الوحدة <%= ui + 1 %>: <%= u.title %></h2>
+      <form method="post" action="/admin/units/<%= u.id %>/delete" onsubmit="return confirm('حذف الوحدة بكل دروسها؟')">
+        <button class="btn btn-danger btn-sm" type="submit">حذف الوحدة</button>
+      </form>
+    </div>
+    <% if (lessonsByUnit[u.id].length) { %>
+    <table>
+      <tr><th>الدرس</th><th>المدة</th><th>فيديو</th><th></th></tr>
+      <% lessonsByUnit[u.id].forEach(l => { %>
+      <tr>
+        <td><%= l.title %></td>
+        <td><%= l.duration || '-' %></td>
+        <td><%= l.video_url ? 'يوجد' : '-' %></td>
+        <td class="actions">
+          <a class="btn btn-outline btn-sm" href="/admin/lessons/<%= l.id %>/edit">تعديل</a>
+          <form method="post" action="/admin/lessons/<%= l.id %>/delete" onsubmit="return confirm('حذف الدرس؟')">
+            <button class="btn btn-danger btn-sm" type="submit">حذف</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </table>
+    <% } else { %><div class="empty" style="padding:12px 0">لا توجد دروس في هذه الوحدة.</div><% } %>
+    <div class="admin-form" style="margin:16px 0 0">
+      <h3>إضافة درس لهذه الوحدة</h3>
+      <form method="post" action="/admin/lessons">
+        <input type="hidden" name="unit_id" value="<%= u.id %>">
+        <div class="form-row">
+          <div class="field"><label>عنوان الدرس</label><input name="title" required></div>
+          <div class="field"><label>المدة (اختياري)</label><input name="duration" placeholder="15:30"></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>رابط الفيديو (يوتيوب)</label><input name="video_url" dir="ltr" style="text-align:right" placeholder="https://youtube.com/watch?v=..."></div>
+          <div class="field"><label>رابط المذكرة PDF (اختياري)</label><input name="pdf_url" dir="ltr" style="text-align:right"></div>
+        </div>
+        <div class="field"><label>ملخص / ملاحظات الدرس (اختياري)</label><textarea name="content"></textarea></div>
+        <div class="field"><label>الترتيب</label><input name="sort" type="number" value="0" style="max-width:120px"></div>
+        <button class="btn btn-gold btn-sm" type="submit">إضافة الدرس</button>
+      </form>
+    </div>
+  </div>
+  <% }) %>
+
+  <div class="panel">
+    <h2>امتحانات هذا الكورس</h2>
+    <% if (exams.length) { %>
+      <% exams.forEach(x => { %>
+      <div class="lesson-row">
+        <span class="n">؟</span>
+        <span class="t"><%= x.title %></span>
+        <a class="btn btn-outline btn-sm" href="/admin/exams/<%= x.id %>">إدارة الأسئلة</a>
+      </div>
+      <% }) %>
+    <% } else { %>
+      <div class="empty" style="padding:12px 0">لا توجد امتحانات. أضف امتحاناً من صفحة الامتحانات واربطه بهذا الكورس.</div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

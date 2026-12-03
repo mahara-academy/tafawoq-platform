@@ -1,0 +1,20 @@
+{
+  "name": "teacher-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Teacher learning platform",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "ejs": "3.1.10",
+    "express": "4.21.2",
+    "multer": "1.4.5-lts.1",
+    "nodemailer": "6.9.16"
+  }
+}

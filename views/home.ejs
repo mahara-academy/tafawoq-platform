@@ -1,0 +1,167 @@
+<% const iconBook = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>'; %>
+<%- include('partials/head') %>
+
+<header class="hero">
+  <div class="container">
+    <div>
+      <h1>منصتك الأولى للتفوق<br>مع <span><%= site.teacher %></span></h1>
+      <p><%= site.tagline %>. سجّل مجاناً وابدأ رحلتك: فيديوهات شرح مرتبة، امتحانات بعد كل درس، ونقاط ترفع اسمك في ترتيب الطلاب.</p>
+      <div class="hero-actions">
+        <a href="/signup" class="btn btn-gold">ابدأ مجاناً الآن</a>
+        <a href="#courses" class="btn btn-outline" style="border-color:#fff;color:#fff">شوف الكورسات</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b data-count="<%= students %>">0</b><span>طالب مشترك</span></div>
+        <div class="stat"><b data-count="<%= lessons %>">0</b><span>درس متاح</span></div>
+        <div class="stat"><b data-count="<%= exams %>">0</b><span>امتحان إلكتروني</span></div>
+      </div>
+    </div>
+    <div class="hero-card reveal">
+      <h3>ليه تذاكر معنا؟</h3>
+      <ul>
+        <li><span class="tick">✓</span> شرح بسيط ومفهوم خطوة بخطوة</li>
+        <li><span class="tick">✓</span> امتحانات إلكترونية بتصحيح فوري</li>
+        <li><span class="tick">✓</span> نظام نقاط وترتيب يحفزك تكمل</li>
+        <li><span class="tick">✓</span> اسأل تحت أي درس والإجابة توصلك</li>
+        <li><span class="tick">✓</span> كل المحتوى مجاني بالكامل</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="grades">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">ابدأ من سنتك</div>
+      <h2>السنوات الدراسية</h2>
+      <div class="divider"></div>
+      <p>اختر سنتك الدراسية وهتلاقي كل المحتوى متنظم لك كورس كورس ودرس درس.</p>
+    </div>
+    <div class="grades-grid">
+      <% grades.forEach((g, i) => { %>
+      <a class="grade-card reveal" href="/signup?grade=<%= g.id %>">
+        <span class="num">0<%= i + 1 %></span>
+        <div class="grade-icon"><%- iconBook %></div>
+        <h3><%= g.name %></h3>
+        <p>المنهج كامل: شرح وتدريب وامتحانات</p>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="courses">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">المحتوى</div>
+      <h2>أحدث الكورسات</h2>
+      <div class="divider"></div>
+      <p>كورسات مقسمة لوحدات صغيرة علشان تذاكر بترتيب وتفضل متابع تقدمك بسهولة.</p>
+    </div>
+    <% if (courses.length) { %>
+    <div class="courses-grid">
+      <% courses.forEach(c => { %>
+      <a class="course-card reveal" href="/courses/<%= c.id %>">
+        <div class="course-thumb">
+          <% if (c.image) { %><img src="<%= c.image %>" alt="<%= c.title %>"><% } else { %><span><%= c.title %></span><% } %>
+        </div>
+        <div class="course-body">
+          <% if (c.grade_name) { %><span class="course-badge"><%= c.grade_name %></span><% } %>
+          <h3><%= c.title %></h3>
+          <p><%= (c.description || '').slice(0, 90) %></p>
+          <div class="course-meta">
+            <span><%= c.lessons_count %> درس</span>
+            <span><%= c.students_count %> طالب</span>
+            <span class="course-free">مجاني</span>
+          </div>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+    <% } else { %>
+      <div class="empty">الكورسات بتنزل قريب، سجّل حسابك دلوقتي وهيوصلك إشعار بكل جديد.</div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">رحلتك نحو التفوق</div>
+      <h2>كل اللي تحتاجه في مكان واحد</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="features-grid">
+      <div class="feature reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+        <h3>فيديوهات شرح</h3>
+        <p>دروس مصورة مرتبة في وحدات، تذاكرها في وقتك ومن أي موبايل.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        <h3>امتحانات إلكترونية</h3>
+        <p>امتحان بعد كل جزء بتصحيح فوري وتعرف إجاباتك الصح والغلط.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+        <h3>نقاط وترتيب</h3>
+        <p>كل درس تخلصه وكل امتحان تعديه بيضيف نقاط لاسمك في الترتيب.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <h3>أسئلة وإجابات</h3>
+        <p>عندك سؤال في درس؟ اكتبه تحت الدرس والرد يوصلك من المنصة.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<% if (announcements.length) { %>
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="kicker">جديد المنصة</div>
+      <h2>آخر الإعلانات</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="ann-list">
+      <% announcements.forEach(a => { %>
+      <div class="ann reveal">
+        <time><%= a.created_at.slice(0, 10) %></time>
+        <h4><%= a.title %></h4>
+        <p><%= a.body %></p>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="section">
+  <div class="container">
+    <div class="about-wrap">
+      <div class="about-photo reveal">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+      </div>
+      <div class="about-text reveal">
+        <h2>عن <%= site.teacher %></h2>
+        <p><%= site.about %></p>
+        <a href="/signup" class="btn">انضم للمنصة مجاناً</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<% if (site.whatsapp) { %>
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="contact-box reveal">
+      <h2>محتاج مساعدة؟</h2>
+      <p>فريق الدعم جاهز يرد عليك في أي وقت على واتساب.</p>
+      <a class="btn btn-gold" href="https://wa.me/<%= site.whatsapp %>" target="_blank" rel="noopener">تواصل معنا واتساب</a>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<%- include('partials/foot') %>

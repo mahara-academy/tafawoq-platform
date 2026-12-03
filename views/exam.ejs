@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+<div class="container">
+  <div class="page-head exam-head">
+    <div>
+      <h1><%= exam.title %></h1>
+      <p><%= questions.length %> سؤال — درجة النجاح <%= exam.pass_pct %>%<%- best.c ? ' — أفضل نتيجة سابقة: ' + best.m + '/' + questions.length : '' %></p>
+    </div>
+    <div class="timer" id="exam-timer" data-minutes="<%= exam.duration_min %>">--:--</div>
+  </div>
+  <form method="post" action="/exams/<%= exam.id %>/submit" id="exam-form" style="margin-bottom:44px">
+    <% questions.forEach((q, i) => { %>
+    <div class="q-card">
+      <h3><span class="qn">س<%= i + 1 %>:</span> <%= q.text %></h3>
+      <% [['a', q.a], ['b', q.b], ['c', q.c], ['d', q.d]].forEach(([k, v]) => { %>
+      <label class="opt">
+        <input type="radio" name="q<%= q.id %>" value="<%= k %>" required>
+        <span><%= v %></span>
+      </label>
+      <% }) %>
+    </div>
+    <% }) %>
+    <button class="btn btn-gold btn-block" type="submit">تسليم الإجابات</button>
+  </form>
+</div>
+<%- include('partials/foot') %>

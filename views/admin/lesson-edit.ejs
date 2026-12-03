@@ -1,0 +1,21 @@
+<%- include('partials/head') %>
+<div class="container" style="max-width:720px">
+  <div class="page-head"><h1>تعديل الدرس</h1></div>
+  <div class="admin-form">
+    <form method="post" action="/admin/lessons/<%= lesson.id %>/edit">
+      <div class="field"><label>عنوان الدرس</label><input name="title" value="<%= lesson.title %>" required></div>
+      <div class="form-row">
+        <div class="field"><label>رابط الفيديو (يوتيوب)</label><input name="video_url" dir="ltr" style="text-align:right" value="<%= lesson.video_url || '' %>"></div>
+        <div class="field"><label>رابط المذكرة PDF</label><input name="pdf_url" dir="ltr" style="text-align:right" value="<%= lesson.pdf_url || '' %>"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>المدة</label><input name="duration" value="<%= lesson.duration || '' %>"></div>
+        <div class="field"><label>الترتيب</label><input name="sort" type="number" value="<%= lesson.sort %>"></div>
+      </div>
+      <div class="field"><label>ملخص / ملاحظات الدرس</label><textarea name="content"><%= lesson.content || '' %></textarea></div>
+      <button class="btn btn-gold btn-sm" type="submit">حفظ</button>
+      <a class="btn btn-outline btn-sm" href="/admin/courses/<%= lesson.course_id %>">رجوع</a>
+    </form>
+  </div>
+</div>
+<%- include('../partials/foot') %>

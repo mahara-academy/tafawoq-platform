@@ -1,0 +1,42 @@
+<%- include('partials/head') %>
+<div class="container">
+  <div class="auth-wrap">
+    <h1>حساب جديد</h1>
+    <div class="sub">سجّل بياناتك وهيوصلك كود التحقق على بريدك الإلكتروني</div>
+    <% if (error) { %><div class="alert alert-err"><%= error %></div><% } %>
+    <form method="post" action="/signup">
+      <div class="field">
+        <label>الاسم بالكامل</label>
+        <input type="text" name="name" value="<%= data.name || '' %>" required>
+      </div>
+      <div class="field">
+        <label>البريد الإلكتروني</label>
+        <input type="email" name="email" value="<%= data.email || '' %>" required dir="ltr" style="text-align:right">
+      </div>
+      <div class="field">
+        <label>رقم الموبايل</label>
+        <input type="tel" name="phone" value="<%= data.phone || '' %>" dir="ltr" style="text-align:right" placeholder="01xxxxxxxxx">
+      </div>
+      <div class="field">
+        <label>السنة الدراسية</label>
+        <select name="grade_id" required>
+          <option value="">اختر سنتك الدراسية</option>
+          <% grades.forEach(g => { %>
+          <option value="<%= g.id %>" <%= String(data.grade_id) === String(g.id) ? 'selected' : '' %>><%= g.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="field">
+        <label>كلمة المرور</label>
+        <input type="password" name="password" required minlength="6">
+      </div>
+      <div class="field">
+        <label>تأكيد كلمة المرور</label>
+        <input type="password" name="password2" required minlength="6">
+      </div>
+      <button class="btn btn-gold btn-block" type="submit">إنشاء الحساب</button>
+    </form>
+    <div class="auth-alt">عندك حساب بالفعل؟ <a href="/login">سجّل الدخول</a></div>
+  </div>
+</div>
+<%- include('partials/foot') %>

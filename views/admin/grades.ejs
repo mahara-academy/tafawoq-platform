@@ -1,0 +1,31 @@
+<%- include('partials/head') %>
+<div class="container" style="max-width:720px">
+  <div class="page-head"><h1>السنوات الدراسية</h1></div>
+  <div class="admin-form">
+    <h3>إضافة سنة دراسية</h3>
+    <form method="post" action="/admin/grades">
+      <div class="form-row">
+        <div class="field"><label>الاسم</label><input name="name" required placeholder="مثال: الصف الأول الإعدادي"></div>
+        <div class="field"><label>الترتيب</label><input name="sort" type="number" value="0"></div>
+      </div>
+      <button class="btn btn-gold btn-sm" type="submit">إضافة</button>
+    </form>
+  </div>
+  <div class="panel">
+    <table>
+      <tr><th>الاسم</th><th>الترتيب</th><th></th></tr>
+      <% grades.forEach(g => { %>
+      <tr>
+        <td><%= g.name %></td>
+        <td><%= g.sort %></td>
+        <td>
+          <form method="post" action="/admin/grades/<%= g.id %>/delete" onsubmit="return confirm('حذف هذه السنة؟')">
+            <button class="btn btn-danger btn-sm" type="submit">حذف</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </table>
+  </div>
+</div>
+<%- include('../partials/foot') %>

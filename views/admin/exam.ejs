@@ -1,0 +1,72 @@
+<%- include('partials/head') %>
+<div class="container">
+  <div class="page-head"><h1><%= exam.title %></h1><p><%= exam.course_title || 'بدون كورس' %> — <%= exam.duration_min %> دقيقة — النجاح من <%= exam.pass_pct %>%</p></div>
+
+  <div class="admin-form">
+    <h3>تعديل إعدادات الامتحان</h3>
+    <form method="post" action="/admin/exams/<%= exam.id %>">
+      <div class="form-row-3">
+        <div class="field"><label>العنوان</label><input name="title" value="<%= exam.title %>" required></div>
+        <div class="field"><label>المدة (دقائق)</label><input name="duration_min" type="number" value="<%= exam.duration_min %>"></div>
+        <div class="field"><label>درجة النجاح %</label><input name="pass_pct" type="number" value="<%= exam.pass_pct %>"></div>
+      </div>
+      <div class="field"><label><input type="checkbox" name="published" <%= exam.published ? 'checked' : '' %> style="width:auto"> منشور</label></div>
+      <button class="btn btn-gold btn-sm" type="submit">حفظ</button>
+    </form>
+  </div>
+
+  <div class="admin-form">
+    <h3>إضافة سؤال</h3>
+    <form method="post" action="/admin/exams/<%= exam.id %>/questions">
+      <div class="field"><label>نص السؤال</label><textarea name="text" required></textarea></div>
+      <div class="form-row">
+        <div class="field"><label>الاختيار أ</label><input name="a" required></div>
+        <div class="field"><label>الاختيار ب</label><input name="b" required></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>الاختيار ج</label><input name="c" required></div>
+        <div class="field"><label>الاختيار د</label><input name="d" required></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>الإجابة الصحيحة</label>
+          <select name="correct">
+            <option value="a">أ</option><option value="b">ب</option>
+            <option value="c">ج</option><option value="d">د</option>
+          </select>
+        </div>
+        <div class="field"><label>الترتيب</label><input name="sort" type="number" value="0"></div>
+      </div>
+      <button class="btn btn-gold btn-sm" type="submit">إضافة السؤال</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>الأسئلة (<%= questions.length %>)</h2>
+    <% if (questions.length) { %>
+      <% questions.forEach((q, i) => { %>
+      <div class="q-card">
+        <h3><span class="qn">س<%= i + 1 %>:</span> <%= q.text %></h3>
+        <% [['a', q.a], ['b', q.b], ['c', q.c], ['d', q.d]].forEach(([k, v]) => { %>
+        <div class="opt <%= k === q.correct ? 'correct' : '' %>"><span><%= v %></span></div>
+        <% }) %>
+        <form method="post" action="/admin/questions/<%= q.id %>/delete" onsubmit="return confirm('حذف السؤال؟')" style="margin-top:8px">
+          <button class="btn btn-danger btn-sm" type="submit">حذف السؤال</button>
+        </form>
+      </div>
+      <% }) %>
+    <% } else { %><div class="empty">لا توجد أسئلة بعد.</div><% } %>
+  </div>
+
+  <div class="panel">
+    <h2>آخر المحاولات</h2>
+    <% if (attempts.length) { %>
+    <table>
+      <tr><th>الطالب</th><th>الدرجة</th><th>التاريخ</th></tr>
+      <% attempts.forEach(a => { %>
+      <tr><td><%= a.user_name %></td><td><%= a.score %> / <%= a.total %></td><td><%= a.finished_at.slice(0, 16) %></td></tr>
+      <% }) %>
+    </table>
+    <% } else { %><div class="empty">لا توجد محاولات بعد.</div><% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

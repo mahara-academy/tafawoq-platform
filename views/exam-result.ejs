@@ -1,0 +1,35 @@
+<%- include('partials/head') %>
+<div class="container" style="max-width:820px">
+  <div class="panel result-hero">
+    <div style="color:var(--muted);font-weight:700"><%= exam.title %></div>
+    <div class="big"><%= pct %>%</div>
+    <div><b><%= score %> من <%= total %></b> إجابة صحيحة</div>
+    <% if (passed) { %>
+    <div class="pass">مبروك، اجتزت الامتحان</div>
+    <% } else { %>
+    <div class="failp">لم تجتز الامتحان هذه المرة، راجع الدرس وحاول مرة أخرى</div>
+    <% } %>
+    <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <a class="btn btn-sm" href="/dashboard">حسابي</a>
+      <a class="btn btn-outline btn-sm" href="/exams/<%= exam.id %>">إعادة الامتحان</a>
+    </div>
+  </div>
+  <h2 style="color:var(--navy);margin:8px 0 16px;font-size:19px">مراجعة الإجابات</h2>
+  <% review.forEach((q, i) => { %>
+  <div class="q-card">
+    <h3><span class="qn">س<%= i + 1 %>:</span> <%= q.text %></h3>
+    <% [['a', q.a], ['b', q.b], ['c', q.c], ['d', q.d]].forEach(([k, v]) => {
+         let cls = '';
+         if (k === q.correct) cls = 'correct';
+         else if (k === q.chosen) cls = 'wrong';
+    %>
+    <div class="opt <%= cls %>">
+      <span><%= v %></span>
+      <% if (k === q.correct) { %><span style="margin-inline-start:auto;color:var(--green);font-weight:800">الإجابة الصحيحة</span><% } %>
+      <% if (k === q.chosen && k !== q.correct) { %><span style="margin-inline-start:auto;color:var(--red);font-weight:800">اختيارك</span><% } %>
+    </div>
+    <% }) %>
+  </div>
+  <% }) %>
+</div>
+<%- include('partials/foot') %>

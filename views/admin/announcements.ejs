@@ -1,0 +1,27 @@
+<%- include('partials/head') %>
+<div class="container" style="max-width:720px">
+  <div class="page-head"><h1>الإعلانات</h1></div>
+  <div class="admin-form">
+    <h3>إعلان جديد</h3>
+    <form method="post" action="/admin/announcements">
+      <div class="field"><label>العنوان</label><input name="title" required></div>
+      <div class="field"><label>النص</label><textarea name="body" required></textarea></div>
+      <button class="btn btn-gold btn-sm" type="submit">نشر الإعلان</button>
+    </form>
+  </div>
+  <% if (rows.length) { %>
+    <% rows.forEach(a => { %>
+    <div class="ann" style="margin-bottom:12px">
+      <time><%= a.created_at.slice(0, 10) %></time>
+      <h4><%= a.title %></h4>
+      <p><%= a.body %></p>
+      <form method="post" action="/admin/announcements/<%= a.id %>/delete" style="margin-top:8px" onsubmit="return confirm('حذف الإعلان؟')">
+        <button class="btn btn-danger btn-sm" type="submit">حذف</button>
+      </form>
+    </div>
+    <% }) %>
+  <% } else { %>
+    <div class="panel"><div class="empty">لا توجد إعلانات.</div></div>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,21 @@
+<%- include('partials/head') %>
+<div class="container" style="max-width:720px">
+  <div class="page-head"><h1>إعدادات المنصة</h1><p>الاسم والهوية تظهر في كل الصفحات فور حفظها.</p></div>
+  <% if (saved) { %><div class="alert alert-ok">تم حفظ الإعدادات بنجاح.</div><% } %>
+  <div class="admin-form">
+    <form method="post" action="/admin/settings">
+      <div class="form-row">
+        <div class="field"><label>اسم المنصة</label><input name="site_name" value="<%= s.name %>"></div>
+        <div class="field"><label>اسم المدرس</label><input name="teacher_name" value="<%= s.teacher %>"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>المادة</label><input name="subject_name" value="<%= s.subject %>"></div>
+        <div class="field"><label>رقم واتساب الدعم (بالكود الدولي)</label><input name="whatsapp" value="<%= s.whatsapp %>" dir="ltr" style="text-align:right" placeholder="2010xxxxxxxx"></div>
+      </div>
+      <div class="field"><label>الجملة الترحيبية (تحت اسم المنصة)</label><input name="tagline" value="<%= s.tagline %>"></div>
+      <div class="field"><label>نبذة عن المدرس / المنصة</label><textarea name="about"><%= s.about %></textarea></div>
+      <button class="btn btn-gold" type="submit">حفظ الإعدادات</button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/foot') %>

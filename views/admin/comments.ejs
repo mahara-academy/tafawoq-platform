@@ -1,0 +1,25 @@
+<%- include('partials/head') %>
+<div class="container" style="max-width:860px">
+  <div class="page-head"><h1>أسئلة الطلاب</h1><p>الرد يظهر للطالب تحت الدرس مباشرة.</p></div>
+  <% if (comments.length) { %>
+    <% comments.forEach(cm => { %>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <b style="color:var(--navy)"><%= cm.user_name %></b>
+        <span style="color:var(--muted);font-size:13px"><%= cm.lesson_title %> — <%= cm.created_at.slice(0, 16) %></span>
+      </div>
+      <p style="margin:10px 0"><%= cm.body %></p>
+      <% if (cm.reply) { %>
+      <div class="reply"><b>ردك:</b> <%= cm.reply %></div>
+      <% } %>
+      <form method="post" action="/admin/comments/<%= cm.id %>/reply" style="margin-top:10px;display:flex;gap:8px">
+        <input name="reply" value="<%= cm.reply || '' %>" placeholder="اكتب الرد..." style="flex:1;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font-family:inherit">
+        <button class="btn btn-gold btn-sm" type="submit">رد</button>
+      </form>
+    </div>
+    <% }) %>
+  <% } else { %>
+    <div class="panel"><div class="empty">لا توجد أسئلة من الطلاب حتى الآن.</div></div>
+  <% } %>
+</div>
+<%- include('../partials/foot') %>

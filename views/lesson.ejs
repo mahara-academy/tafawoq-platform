@@ -1,0 +1,78 @@
+<%- include('partials/head') %>
+<div class="container">
+  <div class="page-head">
+    <p><a href="/courses/<%= course.id %>" style="color:var(--gold-2);font-weight:700"><%= course.title %></a> / <%= lesson.unit_title %></p>
+  </div>
+  <div class="lesson-layout">
+    <div class="lesson-main">
+      <div class="video-box">
+        <% if (embed) { %>
+        <iframe src="<%= embed %>" title="<%= lesson.title %>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        <% } else { %>
+        <div class="video-empty">فيديو الدرس بينزل قريب</div>
+        <% } %>
+      </div>
+      <h1><%= lesson.title %></h1>
+      <div class="lesson-nav">
+        <div>
+          <% if (!done) { %>
+          <form method="post" action="/lessons/<%= lesson.id %>/complete" style="display:inline">
+            <button class="btn btn-sm" type="submit">أنهيت الدرس (+2 نقطة)</button>
+          </form>
+          <% } else { %>
+          <span class="done-badge">أنهيت هذا الدرس ✓</span>
+          <% } %>
+          <% if (lesson.pdf_url) { %>
+          <a class="btn btn-outline btn-sm" href="<%= lesson.pdf_url %>" target="_blank" rel="noopener">تحميل المذكرة</a>
+          <% } %>
+        </div>
+        <div>
+          <% if (prev) { %><a class="btn btn-outline btn-sm" href="/lessons/<%= prev.id %>">الدرس السابق</a><% } %>
+          <% if (next) { %><a class="btn btn-sm" href="/lessons/<%= next.id %>">الدرس التالي</a><% } %>
+        </div>
+      </div>
+      <% if (lesson.content) { %>
+      <div class="lesson-content"><%= lesson.content %></div>
+      <% } %>
+      <% if (exams.length) { %>
+      <div class="panel" style="margin-top:20px">
+        <h3 style="color:var(--navy);margin-bottom:12px">امتحان هذا الدرس</h3>
+        <% exams.forEach(x => { %>
+        <div class="lesson-row" style="border:1px solid var(--line);border-radius:10px;margin-bottom:8px">
+          <span class="n">؟</span>
+          <span class="t"><%= x.title %></span>
+          <span class="dur"><%= x.duration_min %> دقيقة</span>
+          <a class="btn btn-sm" href="/exams/<%= x.id %>">ابدأ</a>
+        </div>
+        <% }) %>
+      </div>
+      <% } %>
+    </div>
+    <div class="side">
+      <div class="panel" id="comments">
+        <h3>الأسئلة والتعليقات</h3>
+        <form method="post" action="/lessons/<%= lesson.id %>/comments" style="margin-bottom:16px">
+          <div class="field">
+            <textarea name="body" placeholder="اكتب سؤالك هنا والرد هيوصلك من المنصة..." required></textarea>
+          </div>
+          <button class="btn btn-gold btn-sm" type="submit">إرسال السؤال</button>
+        </form>
+        <% if (comments.length) { %>
+          <% comments.forEach(cm => { %>
+          <div class="comment">
+            <span class="who"><%= cm.user_name %></span>
+            <time><%= cm.created_at.slice(0, 10) %></time>
+            <p><%= cm.body %></p>
+            <% if (cm.reply) { %>
+            <div class="reply"><b>رد المنصة:</b> <%= cm.reply %></div>
+            <% } %>
+          </div>
+          <% }) %>
+        <% } else { %>
+          <div class="empty" style="padding:14px 0">لا توجد أسئلة بعد، كن أول من يسأل.</div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('partials/foot') %>

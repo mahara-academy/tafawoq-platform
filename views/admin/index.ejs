@@ -1,0 +1,30 @@
+<%- include('partials/head') %>
+<div class="container">
+  <div class="page-head"><h1>لوحة التحكم</h1><p>نظرة سريعة على المنصة.</p></div>
+  <div class="dash-stats" style="grid-template-columns:repeat(6,1fr)">
+    <div class="dash-stat"><b><%= stats.students %></b><span>طالب</span></div>
+    <div class="dash-stat"><b><%= stats.courses %></b><span>كورس</span></div>
+    <div class="dash-stat"><b><%= stats.lessons %></b><span>درس</span></div>
+    <div class="dash-stat"><b><%= stats.exams %></b><span>امتحان</span></div>
+    <div class="dash-stat"><b><%= stats.attempts %></b><span>محاولة امتحان</span></div>
+    <div class="dash-stat"><b><%= stats.comments %></b><span>سؤال بانتظار الرد</span></div>
+  </div>
+  <div class="panel">
+    <h2>أحدث الطلاب المسجلين</h2>
+    <% if (recentStudents.length) { %>
+    <table>
+      <tr><th>الاسم</th><th>البريد</th><th>السنة</th><th>النقاط</th><th>التسجيل</th></tr>
+      <% recentStudents.forEach(s => { %>
+      <tr>
+        <td><%= s.name %></td>
+        <td dir="ltr"><%= s.email %></td>
+        <td><%= s.grade_name || '-' %></td>
+        <td><%= s.points %></td>
+        <td><%= s.created_at.slice(0, 10) %></td>
+      </tr>
+      <% }) %>
+    </table>
+    <% } else { %><div class="empty">لا يوجد طلاب بعد.</div><% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>
