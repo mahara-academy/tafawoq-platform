@@ -325,3 +325,9 @@ tr:last-child td { border-bottom: 0; }
   .nav-links a.hide-m { display: none; }
   .auth-wrap { margin: 26px 14px; padding: 26px 20px; }
 }
+
+/* nav button contrast fix: .nav-links a color must not override .btn text */
+.nav-links a.btn { color: #fff; }
+.nav-links a.btn:hover { color: #fff; }
+.nav-links a.btn-gold { color: var(--navy); }
+.nav-links a.btn-gold:hover { color: var(--navy); }
